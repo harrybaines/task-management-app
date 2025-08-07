@@ -1,0 +1,13 @@
+# Development overrides for docker-compose
+version: "3.8"
+
+services:
+  api:
+    environment:
+      NODE_ENV: development
+    volumes:
+      # Mount source code for development hot-reload (if using nodemon)
+      - ./src:/app/src:ro
+      - ./prisma:/app/prisma:ro
+    # Override the command for development
+    command: npm run dev
