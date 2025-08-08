@@ -15,14 +15,11 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-8">
-        {/* App Name/Brand */}
         <div className="flex items-center">
           <span className="text-lg font-semibold text-foreground">
-            TMA
+            Task Management App
           </span>
         </div>
-
-        {/* User Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-10 gap-3 px-3">

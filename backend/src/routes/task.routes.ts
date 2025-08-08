@@ -11,7 +11,7 @@ import { Router } from "express";
 const router = Router();
 
 // GET /api/tasks/stats - Get task statistics
-router.get("/stats", TaskController.getTaskStats);
+router.get("/stats", TaskController.getStats);
 
 // GET /api/tasks - Get all tasks with filtering and sorting
 router.get("/", validate({ query: TaskQuerySchema }), TaskController.getTasks);

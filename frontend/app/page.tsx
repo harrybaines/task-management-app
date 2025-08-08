@@ -14,7 +14,7 @@ import { useTasks } from "@/lib/hooks/use-tasks";
 import { filterTasks } from "@/lib/utils/task-helpers";
 import { useMemo, useState } from "react";
 
-export default function TasksPage() {
+export default function TaskPage() {
   const { data, isLoading, error, isError } = useTasks();
   const tasks = useMemo(() => data?.tasks ?? [], [data?.tasks]);
 

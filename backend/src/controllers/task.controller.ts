@@ -123,9 +123,8 @@ export class TaskController {
    * Get task statistics
    * GET /api/tasks/stats
    */
-  static getTaskStats = asyncHandler(async (req: Request, res: Response) => {
+  static getStats = asyncHandler(async (_req: Request, res: Response) => {
     const stats = await TaskModel.getStats();
-
     res.status(200).json({
       success: true,
       message: "Task statistics retrieved successfully",

@@ -79,7 +79,7 @@
 }
 
 .dark {
-  /* Linear-inspired dark theme colors */
+  /* Dark theme colors */
   --background: hsl(216 13% 9%); /* Deep dark blue-gray */
   --foreground: hsl(210 15% 93%); /* Light gray text */
   --card: hsl(215 13% 11%); /* Slightly lighter than background */

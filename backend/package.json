@@ -15,7 +15,6 @@
     "db:push": "prisma db push",
     "db:seed": "tsx src/prisma/seed.ts",
     "db:reset": "prisma migrate reset",
-    "setup": "./setup-env.sh",
     "docker:up": "docker compose up -d postgres",
     "docker:down": "docker compose down",
     "docker:build": "docker compose build",

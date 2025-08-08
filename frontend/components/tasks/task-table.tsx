@@ -1,5 +1,7 @@
 "use client";
 
+import React from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading";
@@ -13,7 +15,8 @@ import {
 } from "@/components/ui/table";
 import { type Task } from "@/lib/api";
 import { useDeleteTask, useUpdateTask } from "@/lib/hooks/use-tasks";
-import { AlertCircle, ArrowUpDown, CheckCircle2, Circle, Clock, Edit, Trash2 } from "lucide-react";
+import { getStatusInfo } from "@/lib/utils/task-helpers";
+import { ArrowUpDown, Circle, Edit, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 interface TaskTableProps {
@@ -52,39 +55,6 @@ export function TaskTable({ tasks, onEditTask }: TaskTableProps) {
     });
   };
 
-  const getStatusInfo = (status: Task["status"]) => {
-    switch (status) {
-      case "COMPLETED":
-        return {
-          icon: CheckCircle2,
-          variant: "default" as const,
-          className: "text-green-500 bg-green-500/10 border-green-500/20",
-          label: "Completed"
-        };
-      case "IN_PROGRESS":
-        return {
-          icon: Clock,
-          variant: "secondary" as const,
-          className: "text-blue-500 bg-blue-500/10 border-blue-500/20",
-          label: "In Progress"
-        };
-      case "PENDING":
-        return {
-          icon: Circle,
-          variant: "outline" as const,
-          className: "text-yellow-500 bg-yellow-500/10 border-yellow-500/20",
-          label: "Pending"
-        };
-      default:
-        return {
-          icon: AlertCircle,
-          variant: "outline" as const,
-          className: "text-gray-500 bg-gray-500/10 border-gray-500/20",
-          label: "Unknown"
-        };
-    }
-  };
-
   const formatDate = (dateString?: string) => {
     if (!dateString) return "-";
     return new Date(dateString).toLocaleDateString();
@@ -94,7 +64,6 @@ export function TaskTable({ tasks, onEditTask }: TaskTableProps) {
     try {
       await deleteTaskMutation.mutateAsync(taskId);
     } catch (error) {
-      // Error handling is done in the mutation hook
       console.error("Failed to delete task:", error);
     }
   };
@@ -170,7 +139,7 @@ export function TaskTable({ tasks, onEditTask }: TaskTableProps) {
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatDate(task.dueDate)}
+                    {formatDate(task.dueDate || undefined)}
                   </TableCell>
                   <TableCell>
                     <Badge

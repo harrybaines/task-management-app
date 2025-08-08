@@ -2,7 +2,8 @@
 
 import { Card } from "@/components/ui/card";
 import { type Task } from "@/lib/api";
-import { CheckCircle2, Circle, Clock, Target } from "lucide-react";
+import { STATUS_CONFIG, TASK_STATUS } from "@/lib/utils/task-helpers";
+import { Target } from "lucide-react";
 
 interface TaskSummaryProps {
   tasks: Task[];
@@ -10,9 +11,9 @@ interface TaskSummaryProps {
 
 export function TaskSummary({ tasks }: TaskSummaryProps) {
   const totalTasks = tasks.length;
-  const completedTasks = tasks.filter((t) => t.status === "COMPLETED").length;
-  const inProgressTasks = tasks.filter((t) => t.status === "IN_PROGRESS").length;
-  const pendingTasks = tasks.filter((t) => t.status === "PENDING").length;
+  const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED).length;
+  const inProgressTasks = tasks.filter((t) => t.status === TASK_STATUS.IN_PROGRESS).length;
+  const pendingTasks = tasks.filter((t) => t.status === TASK_STATUS.PENDING).length;
 
   const stats = [
     {
@@ -23,25 +24,25 @@ export function TaskSummary({ tasks }: TaskSummaryProps) {
       bgColor: "bg-muted/50",
     },
     {
-      label: "Completed",
+      label: STATUS_CONFIG[TASK_STATUS.COMPLETED].label,
       value: completedTasks,
-      icon: CheckCircle2,
-      color: "text-green-500",
-      bgColor: "bg-green-500/10",
+      icon: STATUS_CONFIG[TASK_STATUS.COMPLETED].icon,
+      color: STATUS_CONFIG[TASK_STATUS.COMPLETED].color,
+      bgColor: STATUS_CONFIG[TASK_STATUS.COMPLETED].bgColor,
     },
     {
-      label: "In Progress",
+      label: STATUS_CONFIG[TASK_STATUS.IN_PROGRESS].label,
       value: inProgressTasks,
-      icon: Clock,
-      color: "text-blue-500",
-      bgColor: "bg-blue-500/10",
+      icon: STATUS_CONFIG[TASK_STATUS.IN_PROGRESS].icon,
+      color: STATUS_CONFIG[TASK_STATUS.IN_PROGRESS].color,
+      bgColor: STATUS_CONFIG[TASK_STATUS.IN_PROGRESS].bgColor,
     },
     {
-      label: "Pending",
+      label: STATUS_CONFIG[TASK_STATUS.PENDING].label,
       value: pendingTasks,
-      icon: Circle,
-      color: "text-yellow-500",
-      bgColor: "bg-yellow-500/10",
+      icon: STATUS_CONFIG[TASK_STATUS.PENDING].icon,
+      color: STATUS_CONFIG[TASK_STATUS.PENDING].color,
+      bgColor: STATUS_CONFIG[TASK_STATUS.PENDING].bgColor,
     },
   ];
 

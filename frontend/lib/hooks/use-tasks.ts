@@ -8,7 +8,6 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-// Query keys
 export const QUERY_KEYS = {
   TASKS: ["tasks"] as const,
   TASK: (id: string) => ["tasks", id] as const,
@@ -23,7 +22,6 @@ export function useTasks(query: TaskQuery = {}) {
     queryFn: () => tasksApi.getTasks(query),
     staleTime: 30 * 1000, // 30 seconds
     retry: (failureCount, error) => {
-      // Don't retry on 4xx errors, only on network/5xx errors
       if (
         error instanceof ApiError &&
         error.status >= 400 &&
@@ -45,20 +43,10 @@ export function useTask(id: string) {
     staleTime: 5 * 60 * 1000, // 5 minutes
     retry: (failureCount, error) => {
       if (error instanceof ApiError && error.status === 404) {
-        return false; // Don't retry on 404
+        return false;
       }
       return failureCount < 2;
     },
-  });
-}
-
-// Custom hook for task statistics
-export function useTaskStats() {
-  return useQuery({
-    queryKey: QUERY_KEYS.TASK_STATS,
-    queryFn: tasksApi.getTaskStats,
-    staleTime: 60 * 1000, // 1 minute
-    retry: 2,
   });
 }
 
@@ -80,13 +68,10 @@ export function useCreateTask() {
   return useMutation({
     mutationFn: tasksApi.createTask,
     onSuccess: (newTask) => {
-      // Invalidate and refetch tasks queries to get fresh data
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TASKS });
 
-      // Invalidate stats
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TASK_STATS });
 
-      // Optimistically add the new task to existing queries
       queryClient.setQueriesData(
         { queryKey: QUERY_KEYS.TASKS },
         (oldData: any) => {
@@ -120,10 +105,8 @@ export function useUpdateTask() {
     mutationFn: ({ id, data }: { id: string; data: UpdateTaskInput }) =>
       tasksApi.updateTask(id, data),
     onSuccess: (updatedTask) => {
-      // Update the specific task in cache
       queryClient.setQueryData(QUERY_KEYS.TASK(updatedTask.id), updatedTask);
 
-      // Update the task in all tasks queries
       queryClient.setQueriesData(
         { queryKey: QUERY_KEYS.TASKS },
         (oldData: any) => {
@@ -139,7 +122,6 @@ export function useUpdateTask() {
         }
       );
 
-      // Invalidate stats to get fresh counts
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TASK_STATS });
 
       toast.success("Task updated successfully");
@@ -157,10 +139,8 @@ export function useDeleteTask() {
   return useMutation({
     mutationFn: tasksApi.deleteTask,
     onSuccess: (deletedTask) => {
-      // Remove the task from individual task cache
       queryClient.removeQueries({ queryKey: QUERY_KEYS.TASK(deletedTask.id) });
 
-      // Remove the task from all tasks queries
       queryClient.setQueriesData(
         { queryKey: QUERY_KEYS.TASKS },
         (oldData: any) => {
@@ -180,7 +160,6 @@ export function useDeleteTask() {
         }
       );
 
-      // Invalidate stats
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TASK_STATS });
 
       toast.success("Task deleted successfully");
@@ -196,7 +175,6 @@ export function useOptimisticTaskUpdate() {
   const queryClient = useQueryClient();
 
   const optimisticallyUpdateTask = (taskId: string, updates: Partial<Task>) => {
-    // Update individual task cache
     queryClient.setQueryData(
       QUERY_KEYS.TASK(taskId),
       (oldTask: Task | undefined) => {
@@ -204,7 +182,6 @@ export function useOptimisticTaskUpdate() {
       }
     );
 
-    // Update task in all tasks queries
     queryClient.setQueriesData(
       { queryKey: QUERY_KEYS.TASKS },
       (oldData: any) => {
@@ -242,7 +219,6 @@ export function useTaskStatusUpdate() {
     status: Task["status"],
     currentTask?: Task
   ) => {
-    // Optimistically update the UI
     if (currentTask) {
       optimisticallyUpdateTask(taskId, {
         status,
@@ -250,7 +226,6 @@ export function useTaskStatusUpdate() {
       });
     }
 
-    // Perform the actual update
     updateTask.mutate(
       { id: taskId, data: { status } },
       {
@@ -267,16 +242,4 @@ export function useTaskStatusUpdate() {
     isLoading: updateTask.isPending,
     error: updateTask.error,
   };
-}
-
-// Hook for bulk operations (if needed in the future)
-export function useBulkTaskOperations() {
-  const queryClient = useQueryClient();
-
-  const invalidateAllTaskQueries = () => {
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TASKS });
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TASK_STATS });
-  };
-
-  return { invalidateAllTaskQueries };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Dialog,
   DialogContent,
@@ -29,15 +30,15 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { type CreateTaskInput, type Task } from "@/lib/api";
 import { useCreateTask, useUpdateTask } from "@/lib/hooks/use-tasks";
+import { STATUS_OPTIONS, TASK_STATUS, getStatusConfig } from "@/lib/utils/task-helpers";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
-// Form data interface
 interface TaskFormData {
   title: string;
   description: string;
-  dueDate: string;
-  status: "PENDING" | "IN_PROGRESS" | "COMPLETED";
+  dueDate: Date | undefined;
+  status: Task["status"];
 }
 
 interface TaskFormProps {
@@ -54,8 +55,8 @@ export function TaskForm({ isOpen, onClose, editingTask }: TaskFormProps) {
     defaultValues: {
       title: "",
       description: "",
-      dueDate: "",
-      status: "PENDING",
+      dueDate: undefined,
+      status: TASK_STATUS.PENDING,
     },
   });
 
@@ -66,15 +67,15 @@ export function TaskForm({ isOpen, onClose, editingTask }: TaskFormProps) {
         form.reset({
           title: editingTask.title,
           description: editingTask.description || "",
-          dueDate: editingTask.dueDate ? new Date(editingTask.dueDate).toISOString().split('T')[0] : "",
+          dueDate: editingTask.dueDate ? new Date(editingTask.dueDate) : undefined,
           status: editingTask.status,
         });
       } else {
         form.reset({
           title: "",
           description: "",
-          dueDate: "",
-          status: "PENDING",
+          dueDate: undefined,
+          status: TASK_STATUS.PENDING,
         });
       }
     }
@@ -84,7 +85,7 @@ export function TaskForm({ isOpen, onClose, editingTask }: TaskFormProps) {
     const taskData: CreateTaskInput = {
       title: data.title,
       description: data.description || undefined,
-      dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
+      dueDate: data.dueDate ? data.dueDate.toISOString() : undefined,
       status: data.status,
     };
 
@@ -101,7 +102,6 @@ export function TaskForm({ isOpen, onClose, editingTask }: TaskFormProps) {
       onClose();
       form.reset();
     } catch (error) {
-      // Error handling is done in the mutation hooks
       console.error("Failed to submit task:", error);
     }
   };
@@ -175,10 +175,10 @@ export function TaskForm({ isOpen, onClose, editingTask }: TaskFormProps) {
                     <FormItem>
                       <FormLabel className="text-sm font-medium">Due Date</FormLabel>
                       <FormControl>
-                        <Input
-                          type="date"
-                          className="h-10 border-input bg-background focus:border-ring"
-                          {...field}
+                        <DatePicker
+                          date={field.value}
+                          onSelect={field.onChange}
+                          placeholder="Select due date"
                         />
                       </FormControl>
                       <FormMessage />
@@ -199,24 +199,17 @@ export function TaskForm({ isOpen, onClose, editingTask }: TaskFormProps) {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="PENDING">
-                            <div className="flex items-center space-x-2">
-                              <div className="h-2 w-2 rounded-full bg-yellow-500"></div>
-                              <span>Pending</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="IN_PROGRESS">
-                            <div className="flex items-center space-x-2">
-                              <div className="h-2 w-2 rounded-full bg-blue-500"></div>
-                              <span>In Progress</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="COMPLETED">
-                            <div className="flex items-center space-x-2">
-                              <div className="h-2 w-2 rounded-full bg-green-500"></div>
-                              <span>Completed</span>
-                            </div>
-                          </SelectItem>
+                          {STATUS_OPTIONS.map((option) => {
+                            const config = getStatusConfig(option.value);
+                            return (
+                              <SelectItem key={option.value} value={option.value}>
+                                <div className="flex items-center space-x-2">
+                                  <div className={`h-2 w-2 rounded-full ${config.dotColor}`}></div>
+                                  <span>{option.label}</span>
+                                </div>
+                              </SelectItem>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                       <FormMessage />

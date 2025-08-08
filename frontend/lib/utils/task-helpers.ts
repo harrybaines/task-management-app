@@ -1,32 +1,116 @@
 import { type Task } from "@/lib/api";
+import { AlertCircle, CheckCircle2, Circle, Clock } from "lucide-react";
 
-// Status mapping utilities
+// Task Status Constants
+export const TASK_STATUS = {
+  PENDING: "PENDING",
+  IN_PROGRESS: "IN_PROGRESS",
+  COMPLETED: "COMPLETED",
+} as const;
+
+// Status configuration with all visual properties
+export const STATUS_CONFIG = {
+  [TASK_STATUS.PENDING]: {
+    label: "Pending",
+    icon: Circle,
+    color: "text-yellow-500",
+    bgColor: "bg-yellow-500/10",
+    borderColor: "border-yellow-500/20",
+    badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-200",
+    dotColor: "bg-yellow-500",
+    variant: "outline" as const,
+    order: 0,
+  },
+  [TASK_STATUS.IN_PROGRESS]: {
+    label: "In Progress",
+    icon: Clock,
+    color: "text-blue-500",
+    bgColor: "bg-blue-500/10",
+    borderColor: "border-blue-500/20",
+    badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
+    dotColor: "bg-blue-500",
+    variant: "secondary" as const,
+    order: 1,
+  },
+  [TASK_STATUS.COMPLETED]: {
+    label: "Completed",
+    icon: CheckCircle2,
+    color: "text-green-500",
+    bgColor: "bg-green-500/10",
+    borderColor: "border-green-500/20",
+    badgeClass: "bg-green-100 text-green-800 border-green-200",
+    dotColor: "bg-green-500",
+    variant: "default" as const,
+    order: 2,
+  },
+} as const;
+
+// Default status for unknown statuses
+export const DEFAULT_STATUS_CONFIG = {
+  label: "Unknown",
+  icon: AlertCircle,
+  color: "text-gray-500",
+  bgColor: "bg-gray-500/10",
+  borderColor: "border-gray-500/20",
+  badgeClass: "bg-gray-100 text-gray-800 border-gray-200",
+  dotColor: "bg-gray-500",
+  variant: "outline" as const,
+  order: 999,
+} as const;
+
+// Legacy exports for backward compatibility
 export const STATUS_LABELS = {
-  PENDING: "Pending",
-  IN_PROGRESS: "In Progress",
-  COMPLETED: "Completed",
+  PENDING: STATUS_CONFIG[TASK_STATUS.PENDING].label,
+  IN_PROGRESS: STATUS_CONFIG[TASK_STATUS.IN_PROGRESS].label,
+  COMPLETED: STATUS_CONFIG[TASK_STATUS.COMPLETED].label,
 } as const;
 
 export const STATUS_COLORS = {
-  PENDING: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  IN_PROGRESS: "bg-blue-100 text-blue-800 border-blue-200",
-  COMPLETED: "bg-green-100 text-green-800 border-green-200",
+  PENDING: STATUS_CONFIG[TASK_STATUS.PENDING].badgeClass,
+  IN_PROGRESS: STATUS_CONFIG[TASK_STATUS.IN_PROGRESS].badgeClass,
+  COMPLETED: STATUS_CONFIG[TASK_STATUS.COMPLETED].badgeClass,
 } as const;
 
 export const STATUS_OPTIONS = [
-  { value: "PENDING", label: "Pending" },
-  { value: "IN_PROGRESS", label: "In Progress" },
-  { value: "COMPLETED", label: "Completed" },
+  {
+    value: TASK_STATUS.PENDING,
+    label: STATUS_CONFIG[TASK_STATUS.PENDING].label,
+  },
+  {
+    value: TASK_STATUS.IN_PROGRESS,
+    label: STATUS_CONFIG[TASK_STATUS.IN_PROGRESS].label,
+  },
+  {
+    value: TASK_STATUS.COMPLETED,
+    label: STATUS_CONFIG[TASK_STATUS.COMPLETED].label,
+  },
 ] as const;
+
+// Helper to get status configuration
+export function getStatusConfig(status: Task["status"]) {
+  return STATUS_CONFIG[status] || DEFAULT_STATUS_CONFIG;
+}
 
 // Helper to get readable status label
 export function getStatusLabel(status: Task["status"]): string {
-  return STATUS_LABELS[status];
+  return getStatusConfig(status).label;
 }
 
 // Helper to get status styling
 export function getStatusColor(status: Task["status"]): string {
-  return STATUS_COLORS[status];
+  return getStatusConfig(status).badgeClass;
+}
+
+// Helper to get status info for table/UI components
+export function getStatusInfo(status: Task["status"]) {
+  const config = getStatusConfig(status);
+  return {
+    icon: config.icon,
+    variant: config.variant,
+    className: `${config.color} ${config.bgColor} ${config.borderColor}`,
+    label: config.label,
+    dotColor: config.dotColor,
+  };
 }
 
 // Helper to format dates
@@ -75,7 +159,7 @@ export function formatRelativeTime(
 
 // Helper to check if task is overdue
 export function isTaskOverdue(task: Task): boolean {
-  if (!task.dueDate || task.status === "COMPLETED") return false;
+  if (!task.dueDate || task.status === TASK_STATUS.COMPLETED) return false;
 
   try {
     const dueDate = new Date(task.dueDate);
@@ -107,10 +191,9 @@ export function sortTasks(
         bValue = b.title.toLowerCase();
         break;
       case "status":
-        // Sort by status priority: PENDING -> IN_PROGRESS -> COMPLETED
-        const statusOrder = { PENDING: 0, IN_PROGRESS: 1, COMPLETED: 2 };
-        aValue = statusOrder[a.status];
-        bValue = statusOrder[b.status];
+        // Sort by status priority using order from config
+        aValue = getStatusConfig(a.status).order;
+        bValue = getStatusConfig(b.status).order;
         break;
       case "dueDate":
         // Handle null dates (put them at the end)
@@ -212,13 +295,13 @@ export function calculateTaskStats(tasks: Task[]) {
 
   tasks.forEach((task) => {
     switch (task.status) {
-      case "PENDING":
+      case TASK_STATUS.PENDING:
         stats.pending++;
         break;
-      case "IN_PROGRESS":
+      case TASK_STATUS.IN_PROGRESS:
         stats.inProgress++;
         break;
-      case "COMPLETED":
+      case TASK_STATUS.COMPLETED:
         stats.completed++;
         break;
     }

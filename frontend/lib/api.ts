@@ -205,11 +205,6 @@ export const tasksApi = {
     });
   },
 
-  // Get task statistics
-  getTaskStats: async (): Promise<TaskStats> => {
-    return apiRequest<TaskStats>("/tasks/stats");
-  },
-
   // Health check
   healthCheck: async (): Promise<{ message: string; timestamp: string }> => {
     return apiRequest<{ message: string; timestamp: string }>("/health");
