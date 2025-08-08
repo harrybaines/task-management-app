@@ -66,8 +66,8 @@ npm run dev
 
 ```bash
 cd backend
-# Create .env and install deps
-npm run setup
+# Install deps
+npm install
 
 # Start Postgres only (detached)
 npm run docker:up
